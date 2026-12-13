@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>RTO Salary Optimizer</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--panel2:#20232a;--line:#30343d;--text:#f3f4f6;--muted:#9ca3af;--accent:#d6f36a;--blue:#85b7ff;--orange:#ffc078;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:8px}button.primary{background:var(--accent);color:#151710;border-color:var(--accent);font-weight:700}
+input,select{width:100%;background:#111318;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px}
+header{padding:22px max(18px,calc((100vw - 1320px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;letter-spacing:-.5px;margin:0}h2{font-size:15px;margin:0 0 14px}p{color:var(--muted);margin:6px 0 0}.wrap{max-width:1320px;margin:auto;padding:22px 18px 44px}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field.full{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px}.stat small{color:var(--muted);display:block}.stat strong{font-size:21px;display:block;margin-top:5px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar .actions{display:flex;gap:7px;flex-wrap:wrap}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.dow{text-align:center;color:var(--muted);font-size:11px;padding:5px}.day{min-height:92px;background:#14161b;border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:7px}.day.empty{background:transparent;border:0}.day .num{font-weight:700}.day select{padding:5px;font-size:11px}.day .tag{font-size:10px;color:var(--muted)}.day.rto{border-color:#547fba}.day.flexi{border-color:#98754b}.day.wfh{border-color:#64704b}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.note{font-size:12px;color:var(--muted);border-left:2px solid var(--orange);padding-left:10px;margin-top:12px}.result-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.result{padding:11px;background:#14161b;border:1px solid var(--line);border-radius:8px}.result span{display:block;color:var(--muted);font-size:11px}.result b{font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.wrap{padding:14px 10px}.stats{gap:7px}.stat strong{font-size:17px}.day{min-height:82px;padding:5px}.day select{font-size:10px;padding:4px}.calendar{gap:4px}.fields{gap:8px}}
+</style>
+</head>
+<body>
+<header><div><h1>RTO Salary Optimizer</h1><p>Plan office days, test later shifts, estimate pay impact.</p></div><span style="color:var(--muted);font-size:12px">Standalone planner · v0.1</span></header>
+<main class="wrap">
+<div class="grid">
+<aside>
+<section class="panel"><h2>Work & pay assumptions</h2><div class="fields">
+<div class="field"><label>Month</label><input id="month" type="month"></div>
+<div class="field"><label>Monthly RTO target</label><input id="target" type="number" min="0" max="23" value="12"></div>
+<div class="field"><label>Monthly basic salary (₱)</label><input id="salary" type="number" min="0" value="55000"></div>
+<div class="field"><label>Paid hours / workday</label><input id="hours" type="number" min="1" max="24" step=".5" value="9"></div>
+<div class="field full"><label>Shift start (2 PM or later only)</label><select id="shift">
+<option value="14">2:00 PM – 11:00 PM</option><option value="14.5">2:30 PM – 11:30 PM</option><option value="15">3:00 PM – 12:00 AM</option><option value="15.5">3:30 PM – 12:30 AM</option><option value="16" selected>4:00 PM – 1:00 AM</option><option value="16.5">4:30 PM – 1:30 AM</option><option value="17">5:00 PM – 2:00 AM</option><option value="17.5">5:30 PM – 2:30 AM</option><option value="18">6:00 PM – 3:00 AM</option></select></div>
+<div class="field"><label>Night differential (%)</label><input id="nsd" type="number" min="0" max="100" step=".5" value="10"></div>
+<div class="field"><label>Night window starts</label><input id="nightStart" type="time" value="22:00"></div>
+<div class="field"><label>Night window ends</label><input id="nightEnd" type="time" value="06:00"></div>
+<div class="field"><label>Transport allowance / eligible RTO (₱)</label><input id="transport" type="number" min="0" value="350"></div>
+<div class="field"><label>Allowance window starts</label><input id="allowStart" type="time" value="22:00"></div>
+<div class="field"><label>Allowance window ends</label><input id="allowEnd" type="time" value="06:00"></div>
+<div class="field full"><label>Flexi arrangement</label><select id="flexMode"><option value="office-last" selected>4.5h WFH, then 4.5h office</option><option value="office-first">4.5h office, then 4.5h WFH</option></select></div>
+<div class="field full"><label>Transport eligibility rule</label><select id="transportRule"><option value="office-end" selected>Eligible when office work ends inside allowance window</option><option value="any-overlap">Eligible when office hours overlap allowance window</option><option value="all-rto">Every RTO day (verify policy)</option></select></div>
+</div>
+<div class="note">NSD rate, night window, and transport allowance are editable planning assumptions, not confirmed Emerson payroll policy. Verify eligibility and whether NSD applies equally to WFH and RTO hours.</div>
+</section>
+<section class="panel"><h2>Planning actions</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="frontload">Set first weekdays to RTO</button><button id="balance">Spread RTO days</button><button id="clear">Clear month</button></div><p>RTO target is a monthly total. Weekends are excluded from the planner.</p></section>
+<section class="panel"><h2>Calculation assumptions</h2><p>Standard schedule: Monday to Friday, 9 paid hours/day. Flexi days split paid time evenly between WFH and office. Shift can move later, never earlier than 2 PM.</p><p>For the initial estimate, hourly basic rate = monthly salary ÷ 22 workdays ÷ paid hours/day. Actual payroll divisor and company policy may differ.</p></section>
+</aside>
+<div>
+<div class="stats">
+<div class="stat"><small>Estimated monthly gross*</small><strong id="gross">₱0</strong></div>
+<div class="stat"><small>Estimated NSD</small><strong id="nsdPay">₱0</strong></div>
+<div class="stat"><small>Transport allowance*</small><strong id="transportPay">₱0</strong></div>
+<div class="stat"><small>RTO planned / target</small><strong id="rtoCount">0 / 12</strong></div>
+</div>
+<section class="panel">
+<div class="toolbar"><div><h2 id="monthTitle">Monthly attendance</h2><p>Choose an attendance type for each weekday.</p></div><div class="actions"><button id="export">Export CSV</button><button class="primary" id="apply">Recalculate</button></div></div>
+<div class="calendar" id="calendar"></div>
+<div class="legend"><span><i class="dot" style="background:#85b7ff"></i>RTO</span><span><i class="dot" style="background:#d9a46a"></i>Flexi</span><span><i class="dot" style="background:#a4bd69"></i>WFH</span><span>Weekend: no scheduled work</span></div>
+</section>
+<section class="panel"><h2>Pay estimate breakdown</h2><div class="result-list">
+<div class="result"><span>Estimated basic monthly pay</span><b id="basicOut">₱0</b></div>
+<div class="result"><span>Estimated night differential</span><b id="nsdOut">₱0</b></div>
+<div class="result"><span>Potential transport allowance</span><b id="transportOut">₱0</b></div>
+<div class="result"><span>Potential total</span><b id="totalOut">₱0</b></div>
+<div class="result"><span>Total night hours / month</span><b id="nightHoursOut">0.0 h</b></div>
+<div class="result"><span>Qualifying RTO days</span><b id="eligibleOut">0 days</b></div>
+</div><p class="note">*Gross estimate adds basic salary, modeled NSD and potential allowance. It excludes tax, statutory deductions, overtime, holidays, premiums, and any unconfirmed benefits. This is a scenario tool, not a payroll statement.</p></section>
+<section class="panel"><h2>Daily schedule details</h2><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Type</th><th>Shift</th><th>Paid hours</th><th>Modeled night hours</th><th>Transport</th></tr></thead><tbody id="details"></tbody></table></div></section>
+</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date();$('month').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+let plan={};
+const peso=n=>'₱'+Math.round(n).toLocaleString('en-PH');
+const pad=n=>String(n).padStart(2,'0');
+function dateKey(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
+function mins(time){const [h,m]=time.split(':').map(Number);return h*60+m}
+function overlap(start,end,windowStart,windowEnd){let total=0;for(let day=-1;day<=1;day++){let ws=windowStart+day*1440,we=windowEnd+day*1440;if(we<=ws)we+=1440;total+=Math.max(0,Math.min(end,we)-Math.max(start,ws))}return total}
+function windowOverlap(start,end,s,e){let ws=mins(s),we=mins(e);if(we<=ws)we+=1440;return overlap(start,end,ws,we)}
+function monthInfo(){const [y,m]= $('month').value.split('-').map(Number);return {y,m:m-1,days:new Date(y,m,0).getDate(),first:new Date(y,m-1,1).getDay()}}
+function render(){const {y,m,days,first}=monthInfo();$('monthTitle').textContent=new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})+' attendance';const cal=$('calendar');cal.innerHTML='';['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(x=>{let e=document.createElement('div');e.className='dow';e.textContent=x;cal.append(e)});for(let i=0;i<first;i++){let e=document.createElement('div');e.className='day empty';cal.append(e)}for(let d=1;d<=days;d++){const dt=new Date(y,m,d),key=dateKey(y,m,d),wd=dt.getDay(),work=wd>0&&wd<6;if(plan[key]===undefined)plan[key]=work?'WFH':'OFF';let e=document.createElement('div');e.className='day '+(plan[key].toLowerCase());if(!work)e.classList.add('weekend');e.innerHTML='<div class="num">'+d+'</div>';if(work){let s=document.createElement('select');[['RTO','RTO'],['WFH','WFH'],['FLEXI','Flexi']].forEach(([v,t])=>{let o=document.createElement('option');o.value=v;o.textContent=t;s.append(o)});s.value=plan[key];s.addEventListener('change',()=>{plan[key]=s.value;render();calculate()});e.append(s)}else{let t=document.createElement('div');t.className='tag';t.textContent='Weekend';e.append(t)}cal.append(e)}calculate()}
+function calculate(){const {y,m,days}=monthInfo(),start=Number($('shift').value),hours=Number($('hours').value)||9,half=hours/2,salary=Number($('salary').value)||0,rate=salary/(22*hours),nsd=Number($('nsd').value)||0,allow=Number($('transport').value)||0;let rto=0,nightMinutes=0,eligible=0,rows=[],worked=0;
+for(let d=1;d<=days;d++){const dt=new Date(y,m,d),wd=dt.getDay(),key=dateKey(y,m,d),type=plan[key]||((wd>0&&wd<6)?'WFH':'OFF');if(wd===0||wd===6||type==='OFF')continue;worked++;if(type==='RTO')rto++;let night=0,officeStart=start,officeEnd=start+hours;
+if(type==='FLEXI'){if($('flexMode').value==='office-last'){officeStart=start+half;officeEnd=start+hours}else{officeStart=start;officeEnd=start+half}}
+const shiftStart=start*60,shiftEnd=shiftStart+hours*60;
+night+=windowOverlap(shiftStart,shiftEnd,$('nightStart').value,$('nightEnd').value);nightMinutes+=night;
+let isEligible=false,allowStart=mins($('allowStart').value),allowEnd=mins($('allowEnd').value);
+if(type==='RTO'||type==='FLEXI'){if($('transportRule').value==='all-rto')isEligible=type==='RTO';else if($('transportRule').value==='any-overlap')isEligible=windowOverlap(officeStart*60,officeEnd*60,$('allowStart').value,$('allowEnd').value)>0;else{let end=((officeEnd*60)%1440+1440)%1440;isEligible=windowOverlap(officeEnd*60-1,officeEnd*60,$('allowStart').value,$('allowEnd').value)>0}}
+if(isEligible)eligible++;
+const fmt=n=>{let h=Math.floor(n/60),mm=n%60;return pad(h%24)+':'+pad(mm)};
+rows.push({key,type,shift:fmt(shiftStart)+'–'+fmt(shiftEnd),hours,night:night/60,allow:isEligible});
+}
+const nsdHours=nightMinutes/60,nsdPay=rate*nsdHours*(nsd/100),transportPay=eligible*allow,basic=salary,gross=basic+nsdPay+transportPay;
+$('gross').textContent=peso(gross);$('nsdPay').textContent=peso(nsdPay);$('transportPay').textContent=peso(transportPay);$('rtoCount').textContent=rto+' / '+$('target').value;
+$('basicOut').textContent=peso(basic);$('nsdOut').textContent=peso(nsdPay);$('transportOut').textContent=peso(transportPay);$('totalOut').textContent=peso(gross);$('nightHoursOut').textContent=nsdHours.toFixed(1)+' h';$('eligibleOut').textContent=eligible+' days';
+$('details').innerHTML=rows.map(r=>'<tr><td>'+r.key+'</td><td>'+r.type+'</td><td>'+r.shift+'</td><td>'+r.hours.toFixed(1)+' h</td><td>'+r.night.toFixed(1)+' h</td><td>'+(r.allow?'Yes':'No')+'</td></tr>').join('');
+}
+function applyRto(mode){const {y,m,days}=monthInfo();let work=[];for(let d=1;d<=days;d++){let dt=new Date(y,m,d);if(dt.getDay()>0&&dt.getDay()<6)work.push(dateKey(y,m,d))}Object.keys(plan).forEach(k=>{if(k.startsWith(y+'-'+pad(m+1)))plan[k]='WFH'});let target=Math.min(Number($('target').value)||0,work.length);if(mode==='front'){work.slice(0,target).forEach(k=>plan[k]='RTO')}else{for(let i=0;i<target;i++){let idx=Math.round(i*(work.length-1)/Math.max(1,target-1));plan[work[idx]]='RTO'}}render()}
+$('frontload').onclick=()=>applyRto('front');$('balance').onclick=()=>applyRto('spread');$('clear').onclick=()=>{const {y,m,days}=monthInfo();for(let d=1;d<=days;d++){let dt=new Date(y,m,d);if(dt.getDay()>0&&dt.getDay()<6)plan[dateKey(y,m,d)]='WFH'}render()};
+$('month').addEventListener('change',()=>{plan={};render()});$('apply').onclick=calculate;
+['target','salary','hours','shift','nsd','nightStart','nightEnd','transport','allowStart','allowEnd','flexMode','transportRule'].forEach(id=>$(id).addEventListener('change',calculate));
+$('export').onclick=()=>{const rows=[['Date','Attendance','Shift','Paid hours','Night hours','Potential transport eligibility']];document.querySelectorAll('#details tr').forEach(tr=>rows.push([...tr.children].map(td=>td.textContent)));const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='rto-salary-plan-'+$('month').value+'.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body></html>
