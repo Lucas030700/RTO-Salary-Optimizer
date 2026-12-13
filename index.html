@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#12231f">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>RTO Salary Optimizer</title>
 <style>
 :root{color-scheme:dark;--bg:#101114;--panel:#191b20;--panel2:#20232a;--line:#30343d;--text:#f3f4f6;--muted:#9ca3af;--accent:#d6f36a;--blue:#85b7ff;--orange:#ffc078;--red:#ff8585}
@@ -21,6 +21,64 @@ h1{font-size:22px;letter-spacing:-.5px;margin:0}h2{font-size:15px;margin:0 0 14p
 .note{font-size:12px;color:var(--muted);border-left:2px solid var(--orange);padding-left:10px;margin-top:12px}.result-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.result{padding:11px;background:#14161b;border:1px solid var(--line);border-radius:8px}.result span{display:block;color:var(--muted);font-size:11px}.result b{font-size:15px}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.wrap{padding:14px 10px}.stats{gap:7px}.stat strong{font-size:17px}.day{min-height:82px;padding:5px}.day select{font-size:10px;padding:4px}.calendar{gap:4px}.fields{gap:8px}}
+
+/* Salary Planner visual language */
+:root{color-scheme:light;--bg:#f4f6f4;--panel:#fff;--panel2:#f7f9f7;--line:#e0e7e2;--text:#18231f;--muted:#68746e;--accent:#176b4d;--blue:#e9f2ff;--orange:#fff3d9;--red:#b33b3b;--shadow:0 6px 22px #152d2010}
+*{box-sizing:border-box}
+html{overscroll-behavior-y:none}
+body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:100;background:#12231f;color:#fff;padding:16px 18px 15px;border-radius:0 0 18px 18px;box-shadow:0 5px 16px #152d2010}
+header h1{font-size:21px;line-height:1.15;margin:4px 0}
+header p{color:#d0ddd6;font-size:12px}
+header:before{content:"SCHEDULE & PAY";display:block;color:#b8d9ca;font-size:10px;font-weight:800;letter-spacing:.13em;margin-bottom:4px}
+.wrap{max-width:1120px;margin:auto;padding:14px 12px 42px}
+.grid{grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:12px}
+.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.panel{padding:15px}
+.panel h2{font-size:16px;color:var(--text);margin:0 0 12px}
+p{color:var(--muted)}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{padding:12px 8px;text-align:center}
+.stat small{font-size:10px;color:var(--muted)}
+.stat strong{font-size:clamp(15px,3vw,21px);color:var(--green);font-variant-numeric:tabular-nums}
+input,select{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;min-width:0}
+button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-weight:650}
+button.primary{background:#176b4d;color:#fff;border-color:#176b4d}
+.field label{font-size:12px;font-weight:650;color:var(--muted)}
+.day{background:#f8faf8;border:1px solid var(--line);border-radius:9px;min-height:88px}
+.day.rto{background:#e9f2ff;border-color:#b7cdee}
+.day.flexi{background:#fff3d9;border-color:#efd39a}
+.day.wfh{background:#edf6f0;border-color:#cfe3d6}
+.day .num{font-size:13px}
+.day select{background:#fff;border-radius:8px;color:var(--text)}
+.dow{font-weight:700;color:var(--muted)}
+.result{background:#f8faf8;border:1px solid var(--line);border-radius:11px}
+.result b{color:var(--green)}
+.note{border-left-color:#d5a45d;background:#fffaf2;padding:10px;border-radius:0 9px 9px 0}
+.legend{font-size:11px}
+table{color:var(--text)}
+th{color:var(--muted)}
+td,th{border-color:var(--line)}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){
+ header{padding:13px 15px 12px;border-radius:0 0 15px 15px}
+ header h1{font-size:19px}
+ .wrap{padding:10px 9px 34px}
+ .panel{padding:13px;border-radius:15px}
+ .stats{gap:6px}
+ .stat{padding:9px 5px;border-radius:12px}
+ .stat small{font-size:9px;line-height:1.2}
+ .stat strong{font-size:16px}
+ .calendar{gap:3px}
+ .day{min-height:72px;padding:5px 3px;gap:5px}
+ .day select{font-size:10px;padding:5px 2px}
+ .dow{font-size:10px;padding:3px 0}
+ .fields{gap:8px}
+ .field label{font-size:11px}
+ .result-list{gap:6px}
+ .result{padding:9px}
+ .result b{font-size:14px}
+}
 </style>
 </head>
 <body>
